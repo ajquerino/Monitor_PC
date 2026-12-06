@@ -7,7 +7,7 @@
 <p align="center">Turn an old phone (or any device with a browser) into a live dashboard for your PC.</p>
 
 <p align="center">
-  <a href="https://github.com/gustacassel/SpareScreen/actions/workflows/ci.yml"><img src="https://github.com/gustacassel/SpareScreen/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ajquerino/Monitor_PC/actions/workflows/ci.yml"><img src="https://github.com/ajquerino/Monitor_PC/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
 </p>
 
@@ -86,7 +86,7 @@ Free and open source (MIT license). Ideas and next steps in [ROADMAP.md](ROADMAP
 
 ### Download (easiest)
 
-Grab the file for your system from the [latest release](https://github.com/gustacassel/SpareScreen/releases/latest)
+Grab the file for your system from the [latest release](https://github.com/ajquerino/Monitor_PC/releases/latest)
 and run it. No Python needed.
 
 | System | File | How to run |
@@ -155,11 +155,11 @@ You need [Git](https://git-scm.com/) and [Python](https://www.python.org/) 3.9 o
 Download the project and enter the folder:
 
 ```bash
-git clone https://github.com/gustacassel/SpareScreen.git
+git clone https://github.com/ajquerino/Monitor_PC.git
 ```
 
 ```bash
-cd SpareScreen
+cd Monitor_PC
 ```
 
 Create a Python environment just for it:

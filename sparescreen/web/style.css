@@ -598,8 +598,8 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 .fps-spark .spark-line { stroke: var(--accent); stroke-width: 2.5px; }
 
 /* Geral screen: clima + resumo de tudo */
-.geral-grid { display: flex; flex-direction: column; height: 100%; gap: 10px; }
-.geral-weather { flex: 1; display: flex; flex-direction: column; }
+.geral-grid { display: flex; flex-direction: column; height: 100%; }
+.geral-weather { flex: 1; display: flex; flex-direction: column; margin-bottom: 10px; }
 .gw-body { display: flex; align-items: center; margin: 6px 0; }
 .gw-emoji { font-size: 13vw; line-height: 1; margin-right: 14px; }
 .gw-main { min-width: 0; }
@@ -609,10 +609,13 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 .gw-rows li { padding: 2px 0; font-size: 3.8vw; }
 .gw-rows .row-name { color: var(--muted); }
 .gw-rows .row-value { color: var(--text); }
+/* flex-wrap, not grid: old browsers (Chrome 49) have no CSS grid. space-between gives
+   the column gap; margin-bottom the row gap (the 6 stat cards always fill whole rows). */
 .geral-stats {
-  flex: 1.3; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px;
+  flex: 1.3; display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start;
 }
 .gstat {
+  width: calc(50% - 5px); margin-bottom: 10px;
   background: var(--card); border-radius: 14px; padding: 10px 12px;
   display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow: hidden;
 }
@@ -624,8 +627,9 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 
 @media (orientation: landscape) {
   .geral-grid { flex-direction: row; }
-  .geral-weather { flex: 1; }
-  .geral-stats { flex: 1.5; grid-template-columns: 1fr 1fr 1fr; }
+  .geral-weather { flex: 1; margin-bottom: 0; margin-right: 10px; }
+  .geral-stats { flex: 1.5; }
+  .geral-stats .gstat { width: calc(33.333% - 7px); }
   .gw-emoji { font-size: 15vh; margin-right: 18px; }
   .gw-temp { font-size: 15vh; }
   .gw-desc { font-size: 5vh; }
@@ -640,7 +644,8 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 /* Deck: grade de botões que controlam o PC */
 .screen[data-name="deck"].active { display: flex; align-items: flex-start; justify-content: center;
   overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.deck-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 680px; margin: auto 0; }
+/* flex-wrap, not grid (no CSS grid on old browsers). 3 per row; margins give the gaps. */
+.deck-grid { display: flex; flex-wrap: wrap; width: 100%; max-width: 680px; margin: auto 0; }
 
 /* History screen: stacked line charts over a longer window (27-histscreen.js). */
 .hist-grid { display: flex; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -673,13 +678,14 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 @keyframes heat-pulse { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
 
 .deck-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  width: calc(33.333% - 14px); margin: 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 22px 8px; border: none; border-radius: 18px; background: var(--card); color: var(--text);
   font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform .08s ease, background .15s ease, color .15s ease;
 }
 .deck-btn .icon { width: 34px; height: 34px; color: var(--accent); transition: color .15s ease; }
-.deck-label { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.deck-label { font-size: 15px; font-weight: 600; letter-spacing: .02em; margin-top: 10px; }
 .deck-btn:active, .deck-btn.pressed { transform: scale(.93); background: var(--accent); color: #fff; }
 .deck-btn:active .icon, .deck-btn.pressed .icon { color: #fff; }
 /* Waiting for the confirming second tap (desligar/reiniciar): turns red. */
@@ -709,7 +715,8 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 
 .screen[data-name="game"].active { display: flex; flex-direction: column; }
 .screen[data-name="game"] .game-grid { flex: 1 1 auto; min-height: 0; }
-.game-media { flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; }
+.game-media { flex-shrink: 0; display: flex; align-items: center; margin-top: 8px; padding: 8px 12px; }
+.game-media > * + * { margin-left: 10px; }
 .game-media.paused { opacity: .72; }
 .gm-art { position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--track); flex-shrink: 0; }
 .gm-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
