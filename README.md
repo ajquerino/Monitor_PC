@@ -25,6 +25,11 @@
   <img src="docs/screenshots/photos.png" width="32%" alt="Photos screen: a photo from a folder on the PC">
   <img src="docs/screenshots/game.png" width="32%" alt="Game screen: game art and icon, FPS, play time, GPU, CPU, VRAM and RAM">
 </p>
+<p align="center">
+  <img src="docs/screenshots/deck.png" width="32%" alt="Control screen: buttons for volume, media, screenshot, lock, sleep, restart and shutdown">
+  <img src="docs/screenshots/history.png" width="32%" alt="History screen: CPU, GPU and RAM usage and temperatures charted over the last minutes">
+  <img src="docs/screenshots/timer.png" width="32%" alt="Timer screen: a focus or break countdown with presets">
+</p>
 
 Turn that old phone in your drawer into a live dashboard for your computer.
 Your PC runs a small Python agent that collects the data and serves a web page;
@@ -47,7 +52,17 @@ The page has screens that rotate on their own (or with a tap):
   message*).
 - **Game:** while a game runs, game mode shows only this screen: the game's art and icon,
   how long you've been playing, and GPU/CPU usage, temperature, clock and power, VRAM and
-  RAM. When the game closes, the normal screens come back.
+  RAM. When the game closes, the normal screens come back. Internet and router (Wi-Fi)
+  latency show here too, to tell network lag from the game.
+- **Overview:** the weather, CPU and GPU temperature and usage, RAM, disk, network and
+  uptime, all at a glance on one screen.
+- **Control:** buttons that act on the PC — volume, media (previous, play/pause, next),
+  screenshot, lock and sleep, plus restart and shut down (these ask for a confirming second
+  tap). Only the button's id travels; the PC runs the fixed action.
+- **History:** larger charts of CPU, GPU and RAM usage and of temperatures (and FPS while a
+  game runs) over a longer window.
+- **Timer:** a focus/break countdown (Pomodoro) with presets. It keeps time across screen
+  rotation and page reloads, and when it ends it chimes, shows an alert and vibrates.
 
 A message you write in the SpareScreen window can scroll along the bottom of every screen.
 
@@ -470,7 +485,8 @@ they act on the PC. Pressing one doesn't change screens.
   their own "high" limit. AMD CPUs don't report one, so it comes from a small table by
   family (e.g. Ryzen 7000: 95 °C). Without any of these, fixed values are used (CPU yellow
   at 75 °C, red at 90 °C). If a part stays in the red for 30 seconds, the page shows an
-  alert with a chime, once until it cools down (*Heat alerts* in the settings).
+  alert with a chime and pulses red around the edges, once until it cools down
+  (*Heat alerts* in the settings).
 
 ## AI tools: Claude Code, Codex and Gemini CLI
 
