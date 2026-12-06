@@ -410,6 +410,15 @@ normal rotation; the game still shows on the PC screen.
   while a game runs, without prompts. Works with any graphics API (DirectX, Vulkan,
   OpenGL). To undo: remove yourself from that group (`compmgmt.msc` > Local Users and
   Groups) and delete the tools folder.
+  - **Games with anti-cheat (RTSS fallback):** some games with kernel-level anti-cheat
+    (for example Battlefield's Javelin) block the frame tracing PresentMon relies on, so
+    it can't read their FPS. For those, SpareScreen falls back to
+    [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/)
+    (RivaTuner Statistics Server, free, also bundled with MSI Afterburner) when it is
+    running: RTSS reads the FPS by hooking the game itself, which anti-cheats allow (the
+    same way the GPU vendor's own overlay does). Nothing to set up — install RTSS and
+    leave it running, and the FPS shows on the phone like any other game. SpareScreen only
+    reads RTSS's shared memory; it never asks it to draw anything.
 
 ## Now playing
 

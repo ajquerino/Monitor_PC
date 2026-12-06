@@ -64,5 +64,8 @@
     if (graph) graph.style.display = on ? "block" : "none";
     if (!on) return;
     $("g-fps-v").textContent = fps.fps;
-    $("g-fps-sub").textContent = "1% baixo " + fps.low1 + " · " + fps.frametime + " ms";
+    // 1% low only comes from PresentMon; RTSS gives just the FPS and frame time.
+    var sub = fps.low1 ? "1% baixo " + fps.low1 : "";
+    if (fps.frametime) sub += (sub ? " · " : "") + fps.frametime + " ms";
+    $("g-fps-sub").textContent = sub;
   }

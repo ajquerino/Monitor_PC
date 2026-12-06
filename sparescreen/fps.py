@@ -30,6 +30,7 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, List, cast
 
+from . import rtss
 from .shapes import FrameSummary, Json, Source
 
 VERSION = "2.6.0"
@@ -278,6 +279,14 @@ class FpsSource:
         if not pid:
             return {"available": True, "playing": False}
         summary = self._stats.summary() if self._stats else None
+        if not summary:
+            # PresentMon gave nothing (not set up, or its ETW is blocked by the game's
+            # anti-cheat): fall back to RTSS if the user runs it. RTSS hooks the game, so
+            # it reports FPS where PresentMon can't.
+            fps = rtss.fps_for(pid)
+            if fps:
+                return {"available": True, "playing": True, "error": None, "source": "rtss",
+                        "fps": round(fps), "frametime": round(1000.0 / fps, 1)}
         return dict({"available": True, "playing": True, "error": self._error}, **(summary or {}))
 
     def _start(self, pid: int) -> None:
