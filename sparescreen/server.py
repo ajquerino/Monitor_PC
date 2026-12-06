@@ -5,12 +5,14 @@ from __future__ import annotations
 import itertools
 import json
 import mimetypes
+import re
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, List, Optional
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from . import images, names
 from .history import History
@@ -24,6 +26,36 @@ if TYPE_CHECKING:
 
 WEB_DIR = Path(__file__).parent / "web"
 APP_DIR = WEB_DIR / "app"
+
+_YT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+
+def youtube_search(query: str) -> Json:
+    """First video result for a search term, by reading YouTube's results page
+    server-side (no API key). Returns {"id", "title"} or {}. Best effort."""
+    url = "https://www.youtube.com/results?search_query=" + quote(query)
+    request = urllib.request.Request(url, headers={
+        "User-Agent": _YT_UA,
+        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+        "Cookie": "CONSENT=YES+1",  # skip the EU consent interstitial
+    })
+    with urllib.request.urlopen(request, timeout=6) as response:
+        html = response.read().decode("utf-8", "replace")
+    match = re.search(r'"videoId":"([A-Za-z0-9_-]{11})"', html)
+    if not match:
+        return {}
+    video_id = match.group(1)
+    title = ""
+    title_match = re.search(
+        r'"videoId":"' + re.escape(video_id) + r'".*?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"',
+        html, re.DOTALL)
+    if title_match:
+        try:
+            title = json.loads('"' + title_match.group(1) + '"')
+        except ValueError:
+            title = ""
+    return {"id": video_id, "title": title}
 
 
 def app_js() -> str:
@@ -99,7 +131,7 @@ def start_sampler(hub: Hub, sources: list[Source], interval: float) -> None:
 
 def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pairing], info: Optional[Json],
                  clients: Clients, panel: Optional[Panel], media: Any = None,
-                 photos: Any = None) -> type[BaseHTTPRequestHandler]:
+                 photos: Any = None, deck: Any = None) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "SpareScreen"  # not "BaseHTTP/0.6 Python/3.x" in every reply
         sys_version = ""
@@ -166,6 +198,16 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                 # The last minutes for the small charts, sent once when the page starts.
                 if self._trusted():
                     self._send_json(200, hub.history.read())
+                else:
+                    self._send_json(401, {})
+            elif path == "/yt-search":
+                # The Assistir screen: type a term, the PC finds the first YouTube video.
+                if self._trusted():
+                    q = parse_qs(query).get("q", [""])[0]
+                    try:
+                        self._send_json(200, youtube_search(q) if q.strip() else {})
+                    except Exception:
+                        self._send_json(200, {})
                 else:
                     self._send_json(401, {})
             elif path == "/events":
@@ -244,6 +286,13 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                     self.send_error(401)
                     return
                 self._send_json(200, {"ok": media.control(str(data.get("action", "")))})
+            elif path == "/deck" and deck is not None:
+                # The Deck buttons act on the PC (volume, media keys, lock...): paired devices
+                # only, and only the fixed action mapped to each button id (see deck.py).
+                if not self._trusted() or not isinstance(data, dict):
+                    self.send_error(401)
+                    return
+                self._send_json(200, {"ok": deck.press(str(data.get("action", "")))})
             elif path == "/config" and config is not None:
                 if not self._trusted():
                     self.send_error(401)
@@ -396,7 +445,9 @@ def serve(host: str, port: int, sources: list[Source], interval: float, config: 
     # The now-playing source, when it can take the Music screen's buttons.
     media = next((s for s in sources if s.name == "media" and callable(getattr(s, "control", None))), None)
     photos = next((s for s in sources if s.name == "photos"), None)
-    server = ThreadingHTTPServer((host, port), make_handler(hub, config, pairing, info, clients, panel, media, photos))
+    deck = next((s for s in sources if s.name == "deck" and callable(getattr(s, "press", None))), None)
+    server = ThreadingHTTPServer((host, port),
+                                 make_handler(hub, config, pairing, info, clients, panel, media, photos, deck))
     start_sampler(hub, sources, interval)  # only once the port is ours (a busy port fails above)
     names.warm_up()
     server.daemon_threads = True

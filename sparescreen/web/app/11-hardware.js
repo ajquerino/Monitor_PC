@@ -85,7 +85,7 @@
     for (var i = 0; i < fans.length; i++) {
       var f = fans[i];
       if (f.name !== key) continue;
-      if (f.gpu) return !f.percent && !f.rpm ? "stopped" : Math.round(f.percent || 0) + "%";
+      if (f.gpu) return !f.percent && !f.rpm ? "parada" : Math.round(f.percent || 0) + "%";
       return Math.round(f.rpm) + " rpm";
     }
     return null;
@@ -99,7 +99,7 @@
     setRing(cpu, sys.cpu.percent);
     var cpuLevels = tempLevels(sys.cpu.temp_limit, 75, 90);
     setTemp(cpu, sys.cpu.temp, cpuLevels[0], cpuLevels[1]);
-    setExtra(cpu, sys.cpu.power, sys.cpu.temp === null ? sys.sensors_hint || "no temperature sensor" : "");
+    setExtra(cpu, sys.cpu.power, sys.cpu.temp === null ? sys.sensors_hint || "sem sensor de temperatura" : "");
     renderCores(q(cpu, ".cores"), sys.cpu.cores);
     setRows("cpu-rows", [
       // average clock / fastest core
@@ -124,13 +124,13 @@
       }
       setRows("gpu-rows", [
         ["Clock", g.clock ? Math.round(g.clock) + " MHz" : null],
-        ["Memory", g.mem_clock ? Math.round(g.mem_clock) + " MHz" : null],
+        ["Memória", g.mem_clock ? Math.round(g.mem_clock) + " MHz" : null],
         [fanName("GPU"), fanText(sys, "GPU"), "fan"]
       ]);
     } else {
       setRing(gpu, null);
       setTemp(gpu, null);
-      setExtra(gpu, null, "GPU not found");
+      setExtra(gpu, null, "GPU não encontrada");
     }
 
     var ram = $("ram");
@@ -141,8 +141,8 @@
     mem.appendChild(document.createTextNode(gb(sys.ram.used)));
     mem.appendChild(el("small", "", "/ " + gb(sys.ram.total) + " GB"));
     setRows("ram-rows", [
-      ["Available", sys.ram.available !== undefined ? size(sys.ram.available) : null],
-      ["Swap", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% of " + size(sys.ram.swap_total) : null],
-      ["Processes", sys.ram.processes]
+      ["Disponível", sys.ram.available !== undefined ? size(sys.ram.available) : null],
+      ["Swap", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% de " + size(sys.ram.swap_total) : null],
+      ["Processos", sys.ram.processes]
     ]);
   }

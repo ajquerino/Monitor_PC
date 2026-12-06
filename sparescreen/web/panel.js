@@ -178,6 +178,46 @@
   $("banner-text").addEventListener("keydown", function (e) { if (e.keyCode === 13) $("banner-save").click(); });
   $("photos-folder").addEventListener("keydown", function (e) { if (e.keyCode === 13) $("photos-save").click(); });
 
+  // ---- Deck: custom buttons ---------------------------------------------------
+
+  var DECK_TYPE_LABEL = { launch: "Abrir", hotkey: "Atalho" };
+
+  function renderDeck(buttons) {
+    buttons = buttons || [];
+    var items = [];
+    for (var i = 0; i < buttons.length; i++) {
+      (function (b) {
+        items.push(row("ok", b.label || "(sem nome)", (DECK_TYPE_LABEL[b.type] || "") + ": " + b.target,
+          { label: "Remover", onclick: function () { act("deck_remove", { id: b.id }); } }));
+      })(buttons[i]);
+    }
+    fill($("deck-list"), items, "Nenhum botão personalizado ainda.");
+  }
+
+  function deckHint() {
+    if ($("deck-type").value === "hotkey") {
+      $("deck-target").placeholder = "Ex: ctrl+shift+m";
+      $("deck-hint").textContent = "Teclas separadas por +. Ex: ctrl+shift+m (mutar mic no Discord), alt+tab, f5.";
+    } else {
+      $("deck-target").placeholder = "Caminho do programa, site ou pasta";
+      $("deck-hint").textContent = "Ex: C:\\Programas\\app.exe  ·  https://youtube.com  ·  uma pasta.";
+    }
+  }
+
+  function addDeckButton() {
+    if (!$("deck-target").value) { $("deck-hint").textContent = "Preencha o programa/site ou o atalho."; return; }
+    act("deck_add", { label: $("deck-label").value, type: $("deck-type").value,
+                      target: $("deck-target").value, icon: $("deck-icon").value });
+    $("deck-label").value = "";
+    $("deck-target").value = "";
+  }
+
+  $("deck-type").addEventListener("change", deckHint);
+  $("deck-add").addEventListener("click", addDeckButton);
+  $("deck-target").addEventListener("keydown", function (e) { if (e.keyCode === 13) addDeckButton(); });
+  $("deck-label").addEventListener("keydown", function (e) { if (e.keyCode === 13) $("deck-target").focus(); });
+  deckHint();
+
   // ---- Update -----------------------------------------------------------------
 
   var updating = false;  // downloading or restarting: the agent going away is expected
@@ -297,6 +337,7 @@
     renderChecks(state.checks);
     renderUpdate(state.update);
     renderDisplay(state.display);
+    renderDeck(state.deck_buttons);
     $("autostart").checked = state.autostart;
     $("autostart-label").textContent = state.autostart_label;
     if (state.message) showMessage(state.message);
@@ -347,7 +388,8 @@
 
   var savedTab = null;
   try { savedTab = localStorage.getItem(TAB_KEY); } catch (e) { savedTab = null; }
-  showTab(savedTab === "games" || savedTab === "display" || savedTab === "status" ? savedTab : "phone");
+  showTab(savedTab === "games" || savedTab === "display" || savedTab === "deck" || savedTab === "status"
+          ? savedTab : "phone");
   refresh();
   setInterval(refresh, 2000);
 })();

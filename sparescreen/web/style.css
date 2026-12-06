@@ -361,6 +361,28 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .fps-v { font-size: 34px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
 .game-fps small { margin-left: 4px; font-size: 12px; letter-spacing: .08em; opacity: .8; }
 .fps-sub { margin-top: 2px; font-size: 11px; opacity: .8; }
+/* Ping no topo (todas as telas) */
+.ping { align-self: center; margin-left: 10px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ping.ok { color: var(--ok); }
+.ping.warn { color: var(--warn); }
+.ping.hot { color: var(--hot); }
+/* Ping grande sobre a arte do jogo (canto superior esquerdo) */
+.game-ping {
+  position: absolute; left: 10px; top: 10px; padding: 5px 11px 6px;
+  border-radius: 10px; background: rgba(0, 0, 0, .62); color: #fff; text-align: left;
+}
+#g-ping-v { font-size: 26px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.game-ping small { margin-left: 4px; font-size: 11px; letter-spacing: .06em; opacity: .8; }
+.game-ping.ok #g-ping-v { color: var(--ok); }
+.game-ping.warn #g-ping-v { color: var(--warn); }
+.game-ping.hot #g-ping-v { color: var(--hot); }
+/* Wi-Fi/LAN leg under the internet ping: small, tells them apart. */
+.game-ping-wifi { margin-top: 3px; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .9; }
+.game-ping-wifi small { margin-left: 4px; font-size: 10px; letter-spacing: .06em; opacity: .8; }
+#g-ping-gw-v { font-weight: 600; }
+.game-ping-wifi.ok #g-ping-gw-v { color: var(--ok); }
+.game-ping-wifi.warn #g-ping-gw-v { color: var(--warn); }
+.game-ping-wifi.hot #g-ping-gw-v { color: var(--hot); }
 .game-art.as-icon img { object-fit: contain; padding: 10%; box-sizing: border-box; }
 .game-art img.pixel { image-rendering: pixelated; }
 .game-head { display: flex; align-items: center; padding: 10px 14px; }
@@ -566,6 +588,153 @@ html[data-theme="light"] {
   --ok: #12a150; --warn: #d48c00; --hot: #e5484d; --accent: #2f80ed;
 }
 html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+
+/* Tela de Jogo: mini-gráficos atrás dos cards e linha de FPS na capa */
+.game-stats .stat { position: relative; }
+.fps-spark {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45%; width: 100%; display: none;
+}
+.fps-spark .spark-area { opacity: .22; }
+.fps-spark .spark-line { stroke: var(--accent); stroke-width: 2.5px; }
+
+/* Geral screen: clima + resumo de tudo */
+.geral-grid { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+.geral-weather { flex: 1; display: flex; flex-direction: column; }
+.gw-body { display: flex; align-items: center; margin: 6px 0; }
+.gw-emoji { font-size: 13vw; line-height: 1; margin-right: 14px; }
+.gw-main { min-width: 0; }
+.gw-temp { font-size: 13vw; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.gw-desc { font-size: 4.6vw; margin-top: 2px; }
+.gw-rows { margin-top: auto; }
+.gw-rows li { padding: 2px 0; font-size: 3.8vw; }
+.gw-rows .row-name { color: var(--muted); }
+.gw-rows .row-value { color: var(--text); }
+.geral-stats {
+  flex: 1.3; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px;
+}
+.gstat {
+  background: var(--card); border-radius: 14px; padding: 10px 12px;
+  display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow: hidden;
+}
+.gstat-h { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; }
+.gstat-h .icon { width: 1.15em; height: 1.15em; margin-right: 5px; color: var(--accent); }
+.gstat-v { font-size: 7vw; font-weight: 300; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gstat-v.sm { font-size: 5vw; }
+.gstat-s { font-size: 3.4vw; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (orientation: landscape) {
+  .geral-grid { flex-direction: row; }
+  .geral-weather { flex: 1; }
+  .geral-stats { flex: 1.5; grid-template-columns: 1fr 1fr 1fr; }
+  .gw-emoji { font-size: 15vh; margin-right: 18px; }
+  .gw-temp { font-size: 15vh; }
+  .gw-desc { font-size: 5vh; }
+  .gw-rows li { font-size: 3.4vh; }
+  .gstat-v { font-size: 7.2vh; }
+  .gstat-v.sm { font-size: 4.8vh; }
+  .gstat-s { font-size: 2.6vh; }
+  .gstat-h { font-size: 1.9vh; }
+}
+
+/* Barra de mídia na tela de Jogo: pausar filme/Spotify sem sair do jogo */
+/* Deck: grade de botões que controlam o PC */
+.screen[data-name="deck"].active { display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.deck-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 680px; margin: auto 0; }
+
+/* History screen: stacked line charts over a longer window (27-histscreen.js). */
+.hist-grid { display: flex; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.hist-card { flex: 1; min-height: 116px; display: flex; flex-direction: column; margin-bottom: 10px; padding: 12px 14px; }
+.hist-card:last-child { margin-bottom: 0; }
+.hist-head { display: flex; align-items: baseline; margin-bottom: 4px; }
+.hist-head h2 { margin: 0; font-size: 15px; }
+.hist-span { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hist-chart { flex: 1; width: 100%; min-height: 56px; }
+.hist-line { fill: none; stroke-width: 2px; }
+.hist-grid-line { stroke: var(--muted); stroke-width: 1px; opacity: .18; vector-effect: non-scaling-stroke; }
+.line-cpu { stroke: var(--accent); }
+.line-gpu { stroke: #ff9e64; }
+.line-ram { stroke: #5ed39a; }
+.line-fps { stroke: var(--accent); }
+.hist-legend { display: flex; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.hist-legend .hleg { display: flex; align-items: center; margin-right: 16px; }
+.hist-legend .hleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.hist-legend .hleg b { margin-left: 5px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hleg.cpu i { background: var(--accent); }
+.hleg.gpu i { background: #ff9e64; }
+.hleg.ram i { background: #5ed39a; }
+.hleg.fps i { background: var(--accent); }
+
+/* Heat alert: a red glow pulsing around the whole screen while a part stays hot.
+   pointer-events none so it never blocks a tap; the toast (later in the DOM) shows on top. */
+.heat-flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+  opacity: 0; box-shadow: inset 0 0 70px 16px var(--hot); }
+.heat-flash.on { animation: heat-pulse 1.1s ease-in-out infinite; }
+@keyframes heat-pulse { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+
+.deck-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 22px 8px; border: none; border-radius: 18px; background: var(--card); color: var(--text);
+  font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, background .15s ease, color .15s ease;
+}
+.deck-btn .icon { width: 34px; height: 34px; color: var(--accent); transition: color .15s ease; }
+.deck-label { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.deck-btn:active, .deck-btn.pressed { transform: scale(.93); background: var(--accent); color: #fff; }
+.deck-btn:active .icon, .deck-btn.pressed .icon { color: #fff; }
+/* Waiting for the confirming second tap (desligar/reiniciar): turns red. */
+.deck-btn.confirm { background: var(--hot); color: #fff; }
+.deck-btn.confirm .icon { color: #fff; }
+
+/* Timer / Pomodoro screen (28-timer.js). Centred, big countdown, presets and controls. */
+.screen[data-name="timer"].active { display: flex; align-items: center; justify-content: center; }
+.timer-wrap { width: 100%; max-width: 520px; text-align: center; }
+.timer-display { font-size: 22vmin; font-weight: 200; line-height: 1; color: var(--text);
+  font-variant-numeric: tabular-nums; transition: color .2s ease; }
+.timer-display.running { color: var(--accent); }
+.timer-display.done { color: var(--hot); }
+.timer-label { margin-top: 2px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.timer-presets { margin: 26px 0 16px; }
+.timer-preset { margin: 0 4px; padding: 9px 15px; border: none; border-radius: 999px; background: var(--card);
+  color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.timer-preset.on { background: var(--accent); color: #fff; }
+.timer-controls { display: flex; justify-content: center; }
+.timer-btn { margin: 0 6px; padding: 13px 30px; border: none; border-radius: 14px; background: var(--accent);
+  color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .08s ease; }
+.timer-btn:active { transform: scale(.95); }
+.timer-btn.ghost { background: var(--card); color: var(--text); }
+.timer-cycles { margin-top: 18px; font-size: 13px; color: var(--muted); min-height: 16px; }
+
+.screen[data-name="game"].active { display: flex; flex-direction: column; }
+.screen[data-name="game"] .game-grid { flex: 1 1 auto; min-height: 0; }
+.game-media { flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; }
+.game-media.paused { opacity: .72; }
+.gm-art { position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--track); flex-shrink: 0; }
+.gm-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.gm-art.has-art img { display: block; }
+.gm-art .icon { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); fill: var(--muted); }
+.gm-art.has-art .icon { display: none; }
+.gm-info { flex: 1; min-width: 0; }
+.gm-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-app { font-size: 11px; }
+.game-media .music-controls { margin: 0; flex-shrink: 0; }
+.game-media .mc { width: 42px; height: 42px; margin: 0 5px; }
+.game-media .mc .icon { width: 18px; height: 18px; }
+.game-media .mc-main { width: 50px; height: 50px; }
+.game-media .mc-main .icon { width: 22px; height: 22px; }
+
+@media (orientation: landscape) {
+  .gm-art { width: 9vh; height: 9vh; }
+  .gm-art .icon { width: 4vh; height: 4vh; }
+  .gm-title { font-size: 2.6vh; }
+  .gm-app { font-size: 1.9vh; }
+  .game-media .mc { width: 8.5vh; height: 8.5vh; margin: 0 1vh; }
+  .game-media .mc .icon { width: 3.6vh; height: 3.6vh; }
+  .game-media .mc-main { width: 10vh; height: 10vh; }
+  .game-media .mc-main .icon { width: 4.4vh; height: 4.4vh; }
+}
 
 /* Devices set to reduce motion: values jump instead of sliding */
 @media (prefers-reduced-motion: reduce) {

@@ -23,10 +23,12 @@
     checkVersion(data.dev);
     onServerConfig(data.config);
     renderHardware(data.system);
+    renderGeral(data);
     checkHeat(data.system);
     renderAi(data, data.time);
     renderPc(data.system, data.activity, data.time);
     recordTrend(data);
+    recordHistory(data);
     renderPhone(data.phone);
     renderMedia(data.media);
 
@@ -35,7 +37,7 @@
     gameOn = !!(cfg.game_mode && data.activity && data.activity.game);
     musicOn = !!(data.media && data.media.playing && data.media.title);
     if (gameOn !== wasGame) {
-      show(0);  // entering: the game screen; leaving: back to the first screen
+      if (gameOn) showNamed("game"); else show(0);  // enter: game screen; leave: first screen
       startRotation();
     } else if (musicOn !== wasMusic) {
       screensChanged();
@@ -45,6 +47,9 @@
     renderMusic(data.media);
     renderGame(data.system, data.activity, data.time);
     renderFps(data.fps);
+    renderGameMedia(data.media);
+    renderDeck(data.deck);
+    renderPing(data.ping);
   }
 
   function request(method, url, body, done) {

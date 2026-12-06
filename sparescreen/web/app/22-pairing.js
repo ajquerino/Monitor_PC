@@ -15,7 +15,7 @@
 
   function sendCode() {
     var code = $("pair-code").value.replace(/\D/g, "");
-    if (code.length !== 6) { $("pair-msg").textContent = "The code has 6 digits."; return; }
+    if (code.length !== 6) { $("pair-msg").textContent = "O código tem 6 dígitos."; return; }
     $("pair-msg").textContent = "";
     request("POST", "pair", { code: code }, function (status, data) {
       if (status === 200) {
@@ -25,11 +25,11 @@
         startEvents();
         startRotation();
       } else if (status === 429) {
-        $("pair-msg").textContent = "Too many attempts. Try again in " + data.retry_in + " s.";
+        $("pair-msg").textContent = "Tentativas demais. Tente de novo em " + data.retry_in + " s.";
       } else if (status === 403) {
-        $("pair-msg").textContent = "Wrong code. " + data.attempts_left + " attempts left.";
+        $("pair-msg").textContent = "Código errado. " + data.attempts_left + " tentativas restantes.";
       } else {
-        $("pair-msg").textContent = "Can't reach the PC. Is SpareScreen running?";
+        $("pair-msg").textContent = "Não consegui falar com o PC. O SpareScreen está rodando?";
       }
     });
   }

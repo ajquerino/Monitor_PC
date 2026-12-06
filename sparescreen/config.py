@@ -14,7 +14,7 @@ from pathlib import Path
 from .shapes import Json
 
 THEMES = ("graphite", "oled", "terracotta", "neon", "terminal", "light")
-SCREENS = ("hardware", "ai", "pc", "music", "photos")  # the game screen only shows in game mode
+SCREENS = ("hardware", "ai", "pc", "music", "photos", "deck", "history", "timer")  # the game screen only shows in game mode
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
 NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time
@@ -44,6 +44,36 @@ DEFAULTS: Json = {
 
 CONFIG_FILE = Path.home() / ".sparescreen" / "config.json"
 MAX_GAMES = 100
+
+# Custom Deck buttons the user adds in the PC window. Kept on the PC (a launch target may
+# be a path with the user name), like the game lists; POST /config never touches them.
+DECK_TYPES = ("launch", "hotkey")  # open a program/file/URL; or send a keyboard shortcut
+DECK_ICONS = ("window", "terminal", "game", "music", "net", "bolt", "spark", "book",
+              "calendar", "cloud", "list", "disk", "camera", "lock")
+MAX_DECK_BUTTONS = 24
+
+
+def clean_deck(saved: object) -> list[Json]:
+    """The user's custom Deck buttons: {id, label, type, target, icon}, validated."""
+    out: list[Json] = []
+    items = saved.get("deck_buttons") if isinstance(saved, dict) else None
+    for b in items or []:
+        if not isinstance(b, dict):
+            continue
+        bid, typ, target = b.get("id"), b.get("type"), b.get("target")
+        if not (isinstance(bid, str) and bid.strip()) or typ not in DECK_TYPES:
+            continue
+        if not (isinstance(target, str) and target.strip()):
+            continue
+        label = b.get("label")
+        out.append({
+            "id": bid.strip()[:40],
+            "label": label.strip()[:30] if isinstance(label, str) and label.strip() else "Botão",
+            "type": typ,
+            "target": target.strip()[:400],
+            "icon": b.get("icon") if b.get("icon") in DECK_ICONS else "window",
+        })
+    return out[:MAX_DECK_BUTTONS]
 
 
 def clean_games(saved: object) -> Json:
@@ -113,6 +143,7 @@ class ConfigStore:
             saved = {}
         self._config = {**DEFAULTS, **clean(saved)}
         self._games = clean_games(saved)
+        self._deck = clean_deck(saved)
         # The photo folder stays on the PC (a path, with the user name in it): it's not part
         # of the config the page gets, and only the PC window changes it, like the banner.
         folder = saved.get("photos_dir") if isinstance(saved, dict) else None
@@ -143,6 +174,16 @@ class ConfigStore:
                                        "not_games": self._games["not_games"] if not_games is None else not_games})
         self.update({})
 
+    def deck_buttons(self) -> list[Json]:
+        with self._lock:
+            return [dict(b) for b in self._deck]
+
+    def set_deck(self, buttons: list[Json]) -> None:
+        """Changed from the PC window only (POST /config ignores these)."""
+        with self._lock:
+            self._deck = clean_deck({"deck_buttons": buttons})
+        self.update({})
+
     def photos_dir(self) -> str | None:
         with self._lock:
             return self._photos_dir
@@ -164,7 +205,8 @@ class ConfigStore:
             self._config.update(clean(changes))
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
-            saved = dict(self._config, screens_known=list(SCREENS), photos_dir=self._photos_dir, **self._games)
+            saved = dict(self._config, screens_known=list(SCREENS), photos_dir=self._photos_dir,
+                         deck_buttons=self._deck, **self._games)
             tmp.write_text(json.dumps(saved, indent=2), encoding="utf-8")
             os.replace(tmp, self.path)
             return dict(self._config)

@@ -27,18 +27,29 @@
       var info = THEME_INFO[name];
       return chip(info[0], name === cfg.theme, function () { saveConfig({ theme: name }); }, [info[1], info[2]]);
     }));
-    fillChips("set-heat-alerts", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-heat-alerts", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.heat_alerts === opt[0], function () { saveConfig({ heat_alerts: opt[0] }); });
     }));
-    fillChips("set-game-mode", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-game-mode", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.game_mode === opt[0], function () { saveConfig({ game_mode: opt[0] }); });
     }));
-    fillChips("set-screens", ["hardware", "ai", "pc", "music", "photos"].map(function (name) {
+    fillChips("set-screens", ["hardware", "ai", "pc", "music", "photos", "history", "timer"].map(function (name) {
       var on = cfg.screens.indexOf(name) >= 0;
       return chip(SCREEN_NAMES[name], on, function () {
         var list = cfg.screens.filter(function (s) { return s !== name; });
         if (!on) list.push(name);
         if (list.length) saveConfig({ screens: list });  // at least one screen
+      });
+    }));
+    // Liga/desliga a tela de Fotos. É o mesmo estado da chip "Fotos" na linha "Telas"
+    // (pertencer ou não a cfg.screens); os dois ficam sincronizados.
+    var photosOn = cfg.screens.indexOf("photos") >= 0;
+    fillChips("set-photos", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
+      return chip(opt[1], photosOn === opt[0], function () {
+        if (opt[0] === photosOn) return;  // já está nesse estado
+        var list = cfg.screens.filter(function (s) { return s !== "photos"; });
+        if (opt[0]) list.push("photos");
+        if (list.length) saveConfig({ screens: list });  // sempre ao menos uma tela
       });
     }));
     fillChips("set-photo-seconds", [5, 10, 20, 30, 60].map(function (s) {
@@ -47,10 +58,10 @@
     fillChips("set-rotate", ROTATE_OPTIONS.map(function (opt) {
       return chip(opt[1], cfg.rotate === opt[0], function () { saveConfig({ rotate: opt[0] }); });
     }));
-    fillChips("set-notify", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-notify", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.notify === opt[0], function () { saveConfig({ notify: opt[0] }); });
     }));
-    fillChips("set-sound", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-sound", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.sound === opt[0], function () {
         saveConfig({ sound: opt[0] });
         if (opt[0]) { unlockAudio(); chime(); }  // sound sample
@@ -58,32 +69,32 @@
     }));
     renderFanFields();
     // Which fan to show on the CPU card: each motherboard plugs the cooler into a different header.
-    var cpuFanChoices = [[null, "None"]].concat(fanKeys.filter(function (k) { return k !== "GPU"; })
+    var cpuFanChoices = [[null, "Nenhuma"]].concat(fanKeys.filter(function (k) { return k !== "GPU"; })
       .map(function (k) { return [k, fanName(k)]; }));
     fillChips("set-cpu-fan", cpuFanChoices.map(function (opt) {
       return chip(opt[1], cfg.cpu_fan === opt[0], function () { saveConfig({ cpu_fan: opt[0] }); });
     }));
     // Headless check of Claude Code limits for desktop/IDE users (spends a tiny bit of quota).
-    fillChips("set-claude-limits", [[false, "Off"], [true, "Every 10 min while in use"]].map(function (opt) {
+    fillChips("set-claude-limits", [[false, "Desl."], [true, "A cada 10 min em uso"]].map(function (opt) {
       return chip(opt[1], cfg.claude_limits === opt[0], function () { saveConfig({ claude_limits: opt[0] }); });
     }));
-    fillChips("set-burn-in", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-burn-in", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.burn_in === opt[0], function () { saveConfig({ burn_in: opt[0] }); shiftContent(); });
     }));
-    fillChips("set-night-mode", [["off", "Off"], ["dim", "Dim"], ["clock", "Clock only"]].map(function (opt) {
+    fillChips("set-night-mode", [["off", "Desl."], ["dim", "Escurecer"], ["clock", "Só relógio"]].map(function (opt) {
       return chip(opt[1], cfg.night_mode === opt[0], function () { saveConfig({ night_mode: opt[0] }); });
     }));
     fillChips("set-night-hours", [["22-7", "22:00–07:00"], ["23-7", "23:00–07:00"], ["0-8", "00:00–08:00"]].map(function (opt) {
       return chip(opt[1], cfg.night_hours === opt[0], function () { saveConfig({ night_hours: opt[0] }); });
     }));
     // Over USB the PC can turn the phone's real brightness down, or the screen off.
-    fillChips("set-update-check", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-update-check", [[true, "Lig."], [false, "Desl."]].map(function (opt) {
       return chip(opt[1], cfg.update_check === opt[0], function () { saveConfig({ update_check: opt[0] }); });
     }));
     $("set-update-note").textContent = !updateInfo ? "" : updateInfo.latest
-      ? updateInfo.latest + " is out: update from the PC window"
-      : "you have " + updateInfo.version;
-    fillChips("set-usb-screen", [["keep", "Keep"], ["dim", "Dim"], ["off", "Off"]].map(function (opt) {
+      ? updateInfo.latest + " saiu: atualize pela janela do PC"
+      : "você tem a " + updateInfo.version;
+    fillChips("set-usb-screen", [["keep", "Manter"], ["dim", "Escurecer"], ["off", "Desligar"]].map(function (opt) {
       return chip(opt[1], cfg.usb_screen === opt[0], function () { saveConfig({ usb_screen: opt[0] }); });
     }));
   }
@@ -93,7 +104,7 @@
     var box = $("set-fans");
     if (box.contains(document.activeElement)) return;
     box.innerHTML = "";
-    if (!fanKeys.length) box.appendChild(el("span", "detail", "no fans found"));
+    if (!fanKeys.length) box.appendChild(el("span", "detail", "nenhuma ventoinha encontrada"));
     fanKeys.forEach(function (key) {
       var field = el("label", "fan-field", key);
       var input = el("input");
@@ -130,9 +141,9 @@
     request("GET", "info", null, function (status, info) {
       if (status !== 200) return;
       var lines = [];
-      if (info.phone_url) lines.push(["Phone address", info.phone_url]);
-      lines.push(["Pairing code", "in the SpareScreen window"]);  // not sent here: a USB phone is "this PC" too
-      lines.push(["USB", "plug the phone in with USB debugging on"]);
+      if (info.phone_url) lines.push(["Endereço do celular", info.phone_url]);
+      lines.push(["Código de pareamento", "na janela do SpareScreen"]);  // not sent here: a USB phone is "this PC" too
+      lines.push(["USB", "conecte o celular com a depuração USB ligada"]);
       for (var i = 0; i < lines.length; i++) {
         var row = el("div", "connect-row");
         row.appendChild(el("span", "connect-label", lines[i][0]));

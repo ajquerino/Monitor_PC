@@ -130,6 +130,7 @@ class Panel:
             "games": self.games(snapshot),
             "update": self.updater.state() if self.updater else None,
             "display": self.display(),
+            "deck_buttons": self.config.deck_buttons() if self.config else [],
             "autostart": bool(autostart.status()),
             "autostart_label": "Start with Windows" if sys.platform == "win32" else "Start when I log in",
             "message": message,
@@ -358,6 +359,30 @@ class Panel:
             count = self.photos.status()["count"] if self.photos else 0
             self.message = f"{count} photos found." if count else "No photos in that folder (JPG, PNG, WebP or GIF)."
 
+    def _edit_deck(self, action: str, data: Json) -> None:
+        assert self.config is not None  # act() only edits the buttons with a config
+        buttons = self.config.deck_buttons()
+        if action == "deck_add":
+            target = data.get("target")
+            if not (isinstance(target, str) and target.strip()):
+                self.message = "Preencha o programa/site ou o atalho."
+                return
+            typ = data.get("type")
+            label, icon = data.get("label"), data.get("icon")
+            buttons.append({
+                "id": "c" + secrets.token_hex(4),
+                "label": label if isinstance(label, str) else "",
+                "type": typ if typ in ("launch", "hotkey") else "launch",
+                "target": target,
+                "icon": icon if isinstance(icon, str) else "window",
+            })
+            self.config.set_deck(buttons)
+            self.message = "Botão adicionado ao Deck."
+        elif action == "deck_remove":
+            bid = data.get("id")
+            self.config.set_deck([b for b in buttons if b["id"] != bid])
+            self.message = "Botão removido."
+
     def act(self, action: str, data: Optional[Json] = None) -> Json:
         data = data or {}
         if action == "lhm_start":
@@ -368,6 +393,8 @@ class Panel:
             self.message = lhm.install() or "Installing in the console window; then click Open it."
         elif action in ("game_add", "game_remove", "not_game_add", "not_game_remove") and self.config:
             self._edit_games(action, data)
+        elif action in ("deck_add", "deck_remove") and self.config:
+            self._edit_deck(action, data)
         elif action == "fps_enable":
             self.message = fps.enable()
         elif action == "adb_install":

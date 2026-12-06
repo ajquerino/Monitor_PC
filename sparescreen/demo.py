@@ -260,6 +260,28 @@ class DemoFps:
                 "low1": round(fps * 0.72), "frametime": round(1000 / fps, 1)}
 
 
+class DemoDeck:
+    """The Deck's buttons, but presses are no-ops so the demo never touches the real PC."""
+
+    name = "deck"
+
+    def read(self) -> Json:
+        from .deck import BUTTONS
+        return {"available": True, "buttons": BUTTONS}
+
+    def press(self, action: str) -> bool:
+        return True
+
+
+class DemoPing:
+    name = "ping"
+
+    def read(self) -> Json:
+        return {"ms": round(_wave(13, 18, 42)), "ok": True, "host": "1.1.1.1",
+                "gw_ms": round(_wave(2, 1, 4)), "gw": "192.168.0.1"}
+
+
 def demo_sources() -> list[Source]:
     activity = DemoActivity()
-    return [DemoSystem(), DemoClaude(), DemoCodex(), DemoGemini(), activity, DemoFps(activity), DemoPhone(), DemoMedia()]
+    return [DemoSystem(), DemoClaude(), DemoCodex(), DemoGemini(), activity, DemoFps(activity), DemoPhone(),
+            DemoMedia(), DemoDeck(), DemoPing()]

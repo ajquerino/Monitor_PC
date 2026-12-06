@@ -33,6 +33,7 @@
     <button class="tab" data-tab="phone">Phone<span id="dot-phone" class="tab-dot"></span></button>
     <button class="tab" data-tab="games">Games<span id="dot-games" class="tab-dot"></span></button>
     <button class="tab" data-tab="display">Display<span id="dot-display" class="tab-dot"></span></button>
+    <button class="tab" data-tab="deck">Deck<span id="dot-deck" class="tab-dot"></span></button>
     <button class="tab" data-tab="status">Status<span id="dot-status" class="tab-dot"></span></button>
   </nav>
 
@@ -107,6 +108,46 @@
           <input id="banner-text" type="text" maxlength="200" placeholder="Leave empty for no message">
           <button id="banner-save" class="btn small">Save</button>
         </div>
+      </section>
+    </div>
+
+    <div class="page" data-page="deck">
+      <section class="card">
+        <h2>Botões do Deck <span class="muted small plain">aparecem na tela "Controle" do celular</span></h2>
+        <p class="muted small">Os botões fixos (volume, mídia, print, bloquear...) já vêm prontos. Aqui você cria os seus:
+          abrir um programa/site ou mandar um atalho de teclado.</p>
+        <div class="field">
+          <input id="deck-label" type="text" maxlength="30" placeholder="Nome do botão (ex: Spotify)">
+          <select id="deck-type">
+            <option value="launch">Abrir programa/site</option>
+            <option value="hotkey">Atalho de teclado</option>
+          </select>
+        </div>
+        <div class="field">
+          <input id="deck-target" type="text" placeholder="Caminho do programa, site ou atalho" spellcheck="false">
+          <select id="deck-icon">
+            <option value="window">Janela</option>
+            <option value="terminal">Terminal</option>
+            <option value="game">Jogo</option>
+            <option value="music">Música</option>
+            <option value="net">Rede</option>
+            <option value="bolt">Raio</option>
+            <option value="spark">Estrela</option>
+            <option value="book">Livro</option>
+            <option value="calendar">Calendário</option>
+            <option value="cloud">Nuvem</option>
+            <option value="list">Lista</option>
+            <option value="disk">Disco</option>
+            <option value="camera">Câmera</option>
+            <option value="lock">Cadeado</option>
+          </select>
+          <button id="deck-add" class="btn small primary">Adicionar</button>
+        </div>
+        <p id="deck-hint" class="muted small"></p>
+      </section>
+      <section class="card">
+        <h2>Seus botões</h2>
+        <ul id="deck-list" class="rows"></ul>
       </section>
     </div>
 

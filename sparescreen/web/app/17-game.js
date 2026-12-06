@@ -22,7 +22,7 @@
     var game = act && act.game;
     if (!game || !sys || sys.error) return;
     $("g-name").textContent = game.name;
-    var meta = ["playing for " + duration(now - game.since)];
+    var meta = ["jogando há " + duration(now - game.since)];
     if (known(game.cpu)) meta.push("CPU " + Math.round(game.cpu) + "%");
     $("g-meta").textContent = meta.join(" · ");
     // No store art: the game's own icon fills the space, big, over a blurred copy of itself.
@@ -51,7 +51,7 @@
     var cpuDetail = [];
     if (c.clock) cpuDetail.push(decimal(c.clock / 1000) + " GHz");
     if (known(c.power)) cpuDetail.push(Math.round(c.power) + " W");
-    if (!known(c.temp) && sys.sensors_hint) cpuDetail.push("no temperature: " + sys.sensors_hint);
+    if (!known(c.temp) && sys.sensors_hint) cpuDetail.push("sem temp.: " + sys.sensors_hint);
     setStat("st-cpu", Math.round(c.percent), degrees(c.temp), cpuDetail.join(" · "), null, c.percent);
     setStat("st-ram", gb(sys.ram.used), null, null, " / " + gb(sys.ram.total) + " GB", sys.ram.percent);
   }
@@ -60,7 +60,9 @@
   function renderFps(fps) {
     var on = !!(fps && fps.playing && fps.fps);
     $("g-fps").className = "game-fps" + (on ? " shown" : "");
+    var graph = $("fps-graph");
+    if (graph) graph.style.display = on ? "block" : "none";
     if (!on) return;
     $("g-fps-v").textContent = fps.fps;
-    $("g-fps-sub").textContent = "1% low " + fps.low1 + " · " + fps.frametime + " ms";
+    $("g-fps-sub").textContent = "1% baixo " + fps.low1 + " · " + fps.frametime + " ms";
   }

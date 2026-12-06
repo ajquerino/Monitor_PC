@@ -18,7 +18,7 @@
     var meta = [];
     if (media.artist) meta.push(media.artist);
     if (media.app) meta.push(media.app);
-    if (media.status === "paused") meta.push("paused");
+    if (media.status === "paused") meta.push("pausado");
     var hasTime = known(media.position) && media.duration;
     if (hasTime) meta.push(minutes(media.position) + " / " + minutes(media.duration));
     $("media-meta").textContent = meta.join(" · ");
@@ -56,8 +56,8 @@
     if (hot && !batteryAlerted) {
       batteryAlerted = true;
       chime();
-      toast("attention", "Phone battery is hot",
-            (known(d.temp) ? Math.round(d.temp) + "°C · " : "") + "unplug it or give it more air", "alert", 15);
+      toast("attention", "Bateria do celular quente",
+            (known(d.temp) ? Math.round(d.temp) + "°C · " : "") + "desconecte ou dê mais ventilação", "alert", 15);
     } else if (!hot && known(d.temp) && d.temp < BATTERY_RESET) {
       batteryAlerted = false;
     }

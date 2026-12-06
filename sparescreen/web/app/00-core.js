@@ -16,10 +16,10 @@
     terracotta: ["Terracotta", "#27211b", "#d97757"],
     neon: ["Neon", "#190a3a", "#00f5d4"],
     terminal: ["Terminal", "#04110a", "#39ff7a"],
-    light: ["Light", "#ffffff", "#2f80ed"]
+    light: ["Claro", "#ffffff", "#2f80ed"]
   };
-  var SCREEN_NAMES = { hardware: "Hardware", ai: "AI", pc: "PC", music: "Music", photos: "Photos" };
-  var ROTATE_OPTIONS = [[0, "Off"], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
+  var SCREEN_NAMES = { geral: "Geral", hardware: "Hardware", ai: "IA", pc: "PC", music: "Música", photos: "Fotos", deck: "Controle", history: "Histórico", timer: "Timer" };
+  var ROTATE_OPTIONS = [[0, "Desl."], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
 
   function $(id) { return document.getElementById(id); }
   function q(root, sel) { return root.querySelector(sel); }
@@ -56,7 +56,7 @@
   }
 
   function duration(seconds) {
-    if (seconds < 60) return "less than 1 min";
+    if (seconds < 60) return "menos de 1 min";
     var h = Math.floor(seconds / 3600);
     var m = Math.floor((seconds % 3600) / 60);
     if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h";
@@ -64,7 +64,7 @@
   }
 
   function ago(seconds) {
-    if (seconds < 60) return "now";
+    if (seconds < 60) return "agora";
     if (seconds < 3600) return Math.floor(seconds / 60) + " min";
     return Math.floor(seconds / 3600) + " h";
   }
@@ -76,7 +76,7 @@
 
   function weekdayTime(epoch) {
     var d = new Date(epoch * 1000);
-    return d.toLocaleDateString("en-US", { weekday: "short" }).replace(".", "") + ", " + clockTime(epoch);
+    return d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + ", " + clockTime(epoch);
   }
 
   function el(tag, cls, text) {

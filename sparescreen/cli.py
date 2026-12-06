@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, Optional, cast
 from . import __version__, autostart, dev, screen, tray, update
 from .appwindow import open_window
 from .config import ConfigStore
+from .deck import Deck
+from .ping import PingSource
 from .demo import demo_sources
 from .pairing import Pairing
 from .panel import Panel, panel_key
@@ -210,7 +212,7 @@ def main() -> Optional[int]:
         sources = default_sources(config) + [PhoneSource(bridge), config]
     updater = update.Updater(config)
     photos = Photos(config.photos_dir)
-    sources += [updater, power, photos]
+    sources += [updater, power, photos, Deck(config), PingSource()]
     sources.append(dev.DevSource(watch_web=args.dev))  # the page reloads when the agent restarts
     if args.no_pairing:
         pairing = None

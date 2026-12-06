@@ -96,6 +96,23 @@
     $("net-peak").textContent = down.length || up.length ? rate(peak) : "--";
   }
 
+  // Tela de Jogo: mini-gráficos de uso atrás dos cards CPU/GPU e a linha de FPS na capa.
+  function drawFps(now) {
+    var pts = trend.fps || [], lo = Infinity, hi = -Infinity, i;
+    for (i = 0; i < pts.length; i++) { lo = Math.min(lo, pts[i][1]); hi = Math.max(hi, pts[i][1]); }
+    if (!pts.length) { lo = 0; hi = 60; }
+    var mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2 + 2, 15);  // janela de pelo menos ~30 FPS
+    var svg = q(document, ".fps-spark");
+    setPath(svg, ".spark-area", trendPath(pts, now, mid - half, mid + half, true));
+    setPath(svg, ".spark-line", trendPath(pts, now, mid - half, mid + half, false));
+  }
+
+  function drawGame(now) {
+    drawUsage($("st-cpu"), trend.cpu || [], now);
+    drawUsage($("st-gpu"), trend.gpu || [], now);
+    drawFps(now);
+  }
+
   function drawTrend(now) {
     drawUsage($("cpu"), trend.cpu || [], now);
     drawUsage($("gpu"), trend.gpu || [], now);
@@ -103,6 +120,7 @@
     drawTemp($("cpu"), trend.cpu_temp || [], now);
     drawTemp($("gpu"), trend.gpu_temp || [], now);
     drawNet(now);
+    drawGame(now);
   }
 
   // From render(): one point every TREND_STEP seconds, the average of the readings since
@@ -113,7 +131,8 @@
     var values = {
       cpu: s.cpu.percent, cpu_temp: s.cpu.temp,
       gpu: s.gpu ? s.gpu.percent : null, gpu_temp: s.gpu ? s.gpu.temp : null,
-      ram: s.ram.percent, net_down: s.net.down, net_up: s.net.up
+      ram: s.ram.percent, net_down: s.net.down, net_up: s.net.up,
+      fps: (data.fps && data.fps.playing && typeof data.fps.fps === "number") ? data.fps.fps : null
     };
     var name;
     for (name in values) {
@@ -149,5 +168,6 @@
         mergeTrend(data.series[j], points, Math.max(now, trendAt));
       }
       drawTrend(Math.max(now, trendAt));
+      seedHistory();  // the long-window history screen reuses this freshly-filled trend (27-histscreen.js)
     });
   }

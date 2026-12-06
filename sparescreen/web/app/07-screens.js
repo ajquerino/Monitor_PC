@@ -17,7 +17,9 @@
       var name = allScreens[i].getAttribute("data-name");
       var on;
       if (fixed) on = name === fixed;
-      else if (gameOn) on = name === "game";
+      // No jogo: a tela do jogo e, se ligado, o Deck (alterna no toque, sem rotação automática).
+      else if (gameOn) on = name === "game" || (name === "deck" && cfg.screens.indexOf("deck") >= 0);
+      else if (name === "geral") on = true;  // tela Geral: sempre na rotação
       else on = name !== "game" && cfg.screens.indexOf(name) >= 0 && (name !== "music" || musicOn) &&
                 (name !== "photos" || photosOn);
       if (on) list.push(allScreens[i]);
@@ -63,7 +65,7 @@
 
   function startRotation() {
     stopRotation();
-    if (!fixed && cfg.rotate > 0 && !toastBusy && !settingsOpen && !pairingOpen && enabledScreens().length > 1) {
+    if (!fixed && !gameOn && cfg.rotate > 0 && !toastBusy && !settingsOpen && !pairingOpen && enabledScreens().length > 1) {
       rotateTimer = setInterval(function () { show(current + 1); }, cfg.rotate * 1000);
     }
   }

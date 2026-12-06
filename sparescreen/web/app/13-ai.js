@@ -10,10 +10,10 @@
     head.appendChild(el("span", "limit-name", win.label));
     // Short reset time next to the name, used when two tools share the screen.
     if (win.resets_at) {
-      head.appendChild(el("small", "limit-when", win.renewed ? "renewed" : duration(win.resets_at - now)));
+      head.appendChild(el("small", "limit-when", win.renewed ? "renovado" : duration(win.resets_at - now)));
     }
     head.appendChild(el("span", "limit-pct" + (win.renewed ? " na" : ""),
-                        win.renewed ? "renewed" : Math.round(win.percent) + "%"));
+                        win.renewed ? "renovado" : Math.round(win.percent) + "%"));
     box.appendChild(head);
     var bar = el("div", "bar");
     var fill = el("div", "bar-fill");
@@ -26,10 +26,10 @@
     box.appendChild(bar);
     var reset = "";
     if (win.resets_at && win.renewed) {
-      reset = "renewed " + (win.weekly ? weekdayTime(win.resets_at) : "at " + clockTime(win.resets_at));
+      reset = "renovado " + (win.weekly ? weekdayTime(win.resets_at) : "às " + clockTime(win.resets_at));
     } else if (win.resets_at) {
       var left = win.resets_at - now;
-      reset = "resets in " + duration(left) +
+      reset = "renova em " + duration(left) +
         (win.weekly && left > 86400 ? " (" + weekdayTime(win.resets_at) + ")" : " (" + clockTime(win.resets_at) + ")");
     }
     box.appendChild(el("div", "detail limit-reset", reset));
@@ -50,7 +50,7 @@
           showNamed("ai");
           chime();
           toast(done ? "done" : "attention",
-                tool.name + (done ? " · session finished" : " · session needs you"),
+                tool.name + (done ? " · sessão concluída" : " · sessão precisa de você"),
                 s.name, done ? "check" : "alert");
         }
       }
@@ -61,10 +61,10 @@
   function sessionList(sessions, now) {
     var list = el("ul", "sessions");
     if (!sessions.length) {
-      list.appendChild(el("li", "empty", "No open sessions"));
+      list.appendChild(el("li", "empty", "Nenhuma sessão aberta"));
       return list;
     }
-    var STATUS = { busy: "working", idle: "idle" };
+    var STATUS = { busy: "trabalhando", idle: "ocioso" };
     for (var i = 0; i < sessions.length; i++) {
       var s = sessions[i];
       var highlight = justDone[s.id] && justDone[s.id] > Date.now() && s.status !== "busy";
@@ -72,7 +72,7 @@
       li.appendChild(el("span", "s-dot " + (highlight ? "done" : s.status)));
       var text = el("span", "s-text");
       text.appendChild(el("span", "s-name", s.name));
-      var meta = (highlight ? "finished" : STATUS[s.status] || s.status) + " · " + ago(now - s.since);
+      var meta = (highlight ? "finalizado" : STATUS[s.status] || s.status) + " · " + ago(now - s.since) + " atrás";
       if (s.project && s.project !== s.name) meta = s.project + " · " + meta;
       text.appendChild(el("span", "s-meta", meta));
       li.appendChild(text);
@@ -87,7 +87,7 @@
     var h2 = el("h2");
     h2.appendChild(icon("terminal"));
     h2.appendChild(document.createTextNode(tool.name.toUpperCase()));
-    h2.appendChild(el("span", "h2-right", shortNumber(t.input + t.output + t.cache_read) + " tokens today"));
+    h2.appendChild(el("span", "h2-right", shortNumber(t.input + t.output + t.cache_read) + " tokens hoje"));
     card.appendChild(h2);
 
     var body = el("div", "ai-body");
@@ -96,11 +96,11 @@
     if (tool.limits_hint) limits.appendChild(el("div", "detail small", tool.limits_hint));
     if (tool.week_models && tool.week_models.length) {
       var parts = tool.week_models.map(function (m) { return m.label + " " + shortNumber(m.tokens); });
-      limits.appendChild(el("div", "detail small", "This week: " + parts.join(" · ")));
+      limits.appendChild(el("div", "detail small", "Esta semana: " + parts.join(" · ")));
     }
     if (tool.limits_updated) {
       var age = now - tool.limits_updated;
-      limits.appendChild(el("div", "detail small ai-updated", "limits updated " + (age < 60 ? "just now" : ago(age) + " ago")));
+      limits.appendChild(el("div", "detail small ai-updated", "limites atualizados " + (age < 60 ? "agora mesmo" : ago(age) + " atrás")));
     }
     body.appendChild(limits);
     body.appendChild(sessionList(tool.sessions, now));
@@ -128,7 +128,7 @@
     for (var i = 0; i < tools.length; i++) {
       var line = el("span");
       line.appendChild(el("b", "", tools[i].name.toUpperCase()));
-      line.appendChild(document.createTextNode(" · " + shortNumber(weekTokens(tools[i])) + " this week"));
+      line.appendChild(document.createTextNode(" · " + shortNumber(weekTokens(tools[i])) + " nesta semana"));
       box.appendChild(line);
     }
     box.className = "ai-minor" + (tools.length ? " on" : "");
@@ -152,9 +152,9 @@
     grid.innerHTML = "";
     if (!tools.length) {
       var empty = el("div", "card ai-card");
-      empty.appendChild(el("h2", "", "AI TOOLS"));
-      empty.appendChild(el("div", "detail", "No AI coding tool found on this PC. SpareScreen shows " +
-                                            "Claude Code, Codex and Gemini CLI usage when they are installed."));
+      empty.appendChild(el("h2", "", "FERRAMENTAS DE IA"));
+      empty.appendChild(el("div", "detail", "Nenhuma ferramenta de IA encontrada neste PC. O SpareScreen mostra " +
+                                            "o uso do Claude Code, Codex e Gemini CLI quando estão instalados."));
       grid.appendChild(empty);
       return;
     }
