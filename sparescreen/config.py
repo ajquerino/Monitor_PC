@@ -14,7 +14,7 @@ from pathlib import Path
 from .shapes import Json
 
 THEMES = ("graphite", "oled", "terracotta", "neon", "terminal", "light")
-SCREENS = ("hardware", "ai", "pc", "music", "photos", "deck", "history", "timer")  # the game screen only shows in game mode
+SCREENS = ("hardware", "ai", "pc", "music", "photos", "deck", "history", "timer", "notes")  # the game screen only shows in game mode
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
 NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time

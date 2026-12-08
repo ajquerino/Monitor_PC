@@ -18,7 +18,7 @@
     terminal: ["Terminal", "#04110a", "#39ff7a"],
     light: ["Claro", "#ffffff", "#2f80ed"]
   };
-  var SCREEN_NAMES = { geral: "Geral", hardware: "Hardware", ai: "IA", pc: "PC", music: "Música", photos: "Fotos", deck: "Controle", history: "Histórico", timer: "Timer" };
+  var SCREEN_NAMES = { geral: "Geral", hardware: "Hardware", ai: "IA", pc: "PC", music: "Música", photos: "Fotos", deck: "Controle", history: "Histórico", timer: "Timer", notes: "Notas" };
   var ROTATE_OPTIONS = [[0, "Desl."], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
 
   function $(id) { return document.getElementById(id); }
